@@ -1,1 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="34" fill="#b9f36b"/><path d="M33 31h62v18H75v49H53V49H33z" fill="#17210e"/></svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#202d23"/>
+      <stop offset="100%" stop-color="#090e0b"/>
+    </linearGradient>
+
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d5ff91"/>
+      <stop offset="50%" stop-color="#a6ec61"/>
+      <stop offset="100%" stop-color="#55a64b"/>
+    </linearGradient>
+
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="13" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#background)"/>
+
+  <circle cx="256" cy="256" r="178"
+          fill="none" stroke="#ffffff" stroke-opacity=".045"
+          stroke-width="2"/>
+
+  <circle cx="256" cy="256" r="145"
+          fill="none" stroke="#b9f36b" stroke-opacity=".12"
+          stroke-width="3"/>
+
+  <path d="M164 112
+           H272
+           C365 112 410 169 410 256
+           C410 343 365 400 272 400
+           H164
+           Z"
+        fill="url(#green)" filter="url(#glow)"/>
+
+  <path d="M220 175
+           H270
+           C322 175 350 204 350 256
+           C350 308 322 337 270 337
+           H220
+           Z"
+        fill="#142019"/>
+
+  <path d="M220 175 V337"
+        stroke="#142019" stroke-width="0"/>
+
+  <path d="M256 87 V112"
+        stroke="#b9f36b" stroke-width="8"
+        stroke-linecap="round" opacity=".8"/>
+
+  <circle cx="256" cy="87" r="8" fill="#d5ff91"/>
+
+  <path d="M256 425 V445"
+        stroke="#b9f36b" stroke-width="6"
+        stroke-linecap="round" opacity=".6"/>
+</svg>
