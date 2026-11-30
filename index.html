@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101210">
+  <meta name="description" content="A simple, personal habit tracker. Build consistency one day at a time.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Daily Lock-In</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d0f0e;--panel:#151916;--panel2:#1b211d;--line:#29312b;--text:#f2f5f1;--muted:#929d94;--accent:#b9f36b;--accent-ink:#17210e;--accent-soft:#263222;--hero1:#202b20;--hero2:#171e19;--navbg:#101310ed;--danger:#ff7777;--radius:20px}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -15%,#243522 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,select{font:inherit}button{cursor:pointer}.app{max-width:720px;margin:auto;padding:env(safe-area-inset-top) 18px calc(104px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;padding:22px 0 18px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.5px;font-size:18px}.mark{width:34px;height:34px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:950;font-size:18px}.date{color:var(--muted);font-size:13px}
+    .greeting{margin:14px 0 20px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}.greeting h1{font-size:32px;letter-spacing:-1.4px;line-height:1.1;margin:8px 0}.greeting p{color:var(--muted);margin:8px 0 0}
+    .hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));border:1px solid #344234;border-radius:24px;padding:20px;margin-bottom:22px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:160px;height:160px;border:1px solid #ffffff0d;border-radius:50%;right:-55px;top:-60px;box-shadow:0 0 0 22px #ffffff05,0 0 0 45px #ffffff03}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.hero-label{font-size:13px;color:#c0cbbf}.hero-number{font-size:38px;font-weight:850;letter-spacing:-2px;margin-top:8px}.hero-number small{font-size:16px;color:var(--muted);font-weight:600;letter-spacing:0}.progress{height:8px;border-radius:20px;background:#38443a;margin-top:15px;overflow:hidden}.progress span{display:block;height:100%;background:var(--accent);border-radius:20px;width:0;transition:width .25s}.hero-foot{display:flex;justify-content:space-between;color:#aab5aa;font-size:12px;margin-top:10px}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}.section-head h2{font-size:17px;margin:0;letter-spacing:-.3px}.subtle{color:var(--muted);font-size:12px}.habit-list{display:grid;gap:10px}.habit{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;transition:.2s}.habit.done{border-color:#526b3c;background:#192218}.habit-icon{width:42px;height:42px;border-radius:14px;background:var(--panel2);display:grid;place-items:center;font-size:20px;flex:none}.habit-main{min-width:0;flex:1}.habit-name{font-weight:700}.habit-meta{font-size:12px;color:var(--muted);margin-top:3px}.check{width:30px;height:30px;border-radius:10px;border:1.5px solid #536054;background:transparent;color:#18200f;font-weight:900;flex:none}.done .check{background:var(--accent);border-color:var(--accent)}.empty{padding:30px 18px;text-align:center;border:1px dashed #3a453c;border-radius:18px;color:var(--muted)}.empty strong{display:block;color:var(--text);margin-bottom:5px}
+    .primary{border:0;background:var(--accent);color:var(--accent-ink);font-weight:800;border-radius:14px;padding:12px 16px}.secondary{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:13px;padding:10px 13px}.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);width:38px;height:38px;border-radius:13px;font-size:19px}
+    nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--navbg);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav-inner{width:min(680px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.nav-item{border:0;background:transparent;color:var(--muted);padding:8px 3px;border-radius:13px;font-size:11px;font-weight:650}.nav-item span{display:block;font-size:19px;margin-bottom:2px}.nav-item.active{background:var(--accent-soft);color:var(--accent)}
+    body.light{color-scheme:light;--bg:#f3f5f2;--panel:#ffffff;--panel2:#edf1ec;--line:#dce3da;--text:#172019;--muted:#667267;--accent-ink:#17210e;--accent-soft:#e5eedf;--hero1:#e6efdf;--hero2:#dce8d7;--navbg:#f3f5f2ed}body.light .hero-label{color:#455244}body.light .hero-foot{color:#596658}body.light dialog{background:#fff;color:#172019}body.light .field input,body.light .field select{background:#f3f5f2;color:#172019}
+    .color-control{display:flex;align-items:center;gap:9px}.color-control input{width:42px;height:36px;border:0;background:transparent;padding:0}.chat-shell{border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden}.chat-head{padding:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.chat-log{height: min(48vh,430px);min-height:250px;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.bubble{max-width:88%;padding:11px 13px;border-radius:16px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;background:var(--accent-soft);border:1px solid var(--accent);}.bubble.assistant{align-self:flex-start}.chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.chat-compose input{min-width:0;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px;color:var(--text)}.chat-compose button{flex:none}.mode-pill{font-size:11px;color:var(--accent);font-weight:800}.helper-chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 12px}.helper-chips button{font-size:11px}
+
+    .page{display:none}.page.active{display:block}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px}.stat strong{display:block;font-size:27px;letter-spacing:-1px}.stat span{font-size:12px;color:var(--muted)}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}.day{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 2px;text-align:center;font-size:11px;color:var(--muted)}.day b{display:block;color:var(--text);font-size:14px;margin:5px 0}.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block;margin:5px auto 0}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}.cal-day{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:grid;place-items:center;font-size:12px;color:var(--muted)}.cal-day.today{border-color:var(--accent);color:var(--accent)}.cal-day.active-day{background:#304128;color:var(--accent);border-color:#526b3c}
+    .setting{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0}.setting small{display:block;color:var(--muted);margin-top:3px}.setting select,.setting input[type=text]{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px;border-radius:10px;max-width:145px}.swatches{display:flex;gap:8px}.swatch{width:25px;height:25px;border:2px solid transparent;border-radius:50%;padding:0}.swatch.selected{outline:2px solid var(--text);outline-offset:2px}
+    dialog{width:min(440px,calc(100% - 28px));border:1px solid var(--line);border-radius:22px;background:#171c18;color:var(--text);padding:20px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}dialog h2{margin:0 0 15px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field select{width:100%;background:#0f1310;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text)}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-15px);opacity:0;pointer-events:none;background:#e8f8d8;color:#17210e;padding:10px 16px;border-radius:30px;font-weight:750;font-size:13px;z-index:10;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .muted-note{font-size:12px;color:var(--muted);line-height:1.6}.danger{color:var(--danger)}.month-head{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.month-head h3{margin:0}
+    @media(min-width:600px){.app{padding-left:26px;padding-right:26px}.greeting h1{font-size:38px}.stats{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand"><div class="mark">D</div> daily lock-in</div><div class="date" id="headerDate"></div></header>
+  <main>
+    <section class="page active" id="todayPage">
+      <div class="greeting"><div class="eyebrow">SHOW UP FOR YOURSELF</div><h1 id="greetingTitle">Make today count.</h1><p id="greetingSub">Small steps. Real consistency.</p></div>
+      <div class="hero"><div class="hero-top"><div><div class="hero-label">TODAY'S PROGRESS</div><div class="hero-number"><span id="progressCount">0</span><small> / <span id="totalCount">0</span> completed</small></div></div><div style="font-size:32px">✳</div></div><div class="progress"><span id="progressBar"></span></div><div class="hero-foot"><span id="progressMessage">Every check-in counts.</span><span id="progressPercent">0%</span></div></div>
+      <div class="section-head"><h2>Your habits</h2><button class="primary" id="addHabitBtn">＋ Add habit</button></div>
+      <div class="habit-list" id="habitList"></div>
+      <p class="muted-note" style="text-align:center;margin-top:18px">Consistency over perfection. Lock in, one day at a time.</p>
+    </section>
+    <section class="page" id="insightsPage">
+      <div class="greeting"><div class="eyebrow">THE BIG PICTURE</div><h1>Your progress.</h1><p>Look at the work you've been putting in.</p></div>
+      <div class="stats"><div class="stat"><strong id="statDone">0</strong><span>Check-ins today</span></div><div class="stat"><strong id="statRate">0%</strong><span>Today's completion</span></div><div class="stat"><strong id="statStreak">0</strong><span>Best current streak</span></div><div class="stat"><strong id="statHabits">0</strong><span>Active habits</span></div></div>
+      <div class="section-head"><h2>This week</h2><span class="subtle">Completed habits</span></div><div class="week" id="weekGrid"></div>
+      <div class="section-head"><h2>Keep building</h2></div><div class="setting"><div><b id="insightMessage">Your journey starts here.</b><small>Progress is built through repetition, not perfection.</small></div><span style="font-size:24px">↗</span></div>
+    </section>
+    <section class="page" id="calendarPage">
+      <div class="greeting"><div class="eyebrow">YOUR HISTORY</div><h1>Consistency calendar.</h1><p>See the days you showed up.</p></div>
+      <div class="month-head"><button class="iconbtn" id="prevMonth">‹</button><h3 id="monthLabel"></h3><button class="iconbtn" id="nextMonth">›</button></div>
+      <div class="calendar-grid" id="calendarGrid"></div><p class="muted-note">A highlighted day means you completed at least one habit. Your history stays on this device.</p>
+    </section>
+    <section class="page" id="aiPage">
+      <div class="greeting"><div class="eyebrow">YOUR PRODUCTIVITY PARTNER</div><h1>Lock-In AI.</h1><p>Get practical help with routines, consistency and your goals.</p></div>
+      <div class="chat-shell"><div class="chat-head"><div><b>✳ Lock-In Coach</b><div class="subtle">A supportive planning assistant</div></div><span class="mode-pill" id="aiModeLabel">OFFLINE COACH</span></div><div class="chat-log" id="chatLog" aria-live="polite"><div class="bubble assistant">Hey! I'm your Lock-In Coach. I can help you plan a routine, reflect on your habits, or get back on track after a difficult day. What's on your mind?</div></div><div class="helper-chips"><button class="secondary" data-prompt="Help me plan a realistic daily routine.">Plan my routine</button><button class="secondary" data-prompt="Review my habit progress and give me one useful suggestion.">Review my progress</button></div><form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="700" autocomplete="off" placeholder="Ask your coach something…" aria-label="Message your coach"><button class="primary" type="submit">Send</button></form></div>
+      <p class="muted-note">Offline Coach works on this device without internet. Online AI is optional and needs a secure backend endpoint configured in Settings. Your habit data is only sent to that endpoint when you choose to use online mode.</p>
+    </section>
+    <section class="page" id="settingsPage">
+      <div class="greeting"><div class="eyebrow">MAKE IT YOURS</div><h1>Settings.</h1><p>Set up your lock-in experience.</p></div>
+      <div class="section-head"><h2>Appearance</h2></div>
+      <div class="setting"><div><b>Colour theme</b><small>Choose dark or light mode.</small></div><select id="themeMode"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+      <div class="setting"><div><b>Custom accent</b><small>Pick any colour you like.</small></div><div class="color-control"><input type="color" id="customAccent" value="#b9f36b" aria-label="Choose custom accent"><button class="secondary" id="applyAccent">Apply</button></div></div>
+      <div class="setting"><div><b>Accent colour</b><small>Choose your app highlight.</small></div><div class="swatches"><button class="swatch selected" data-color="#b9f36b" style="background:#b9f36b" aria-label="Lime"></button><button class="swatch" data-color="#82d8ff" style="background:#82d8ff" aria-label="Blue"></button><button class="swatch" data-color="#c5a5ff" style="background:#c5a5ff" aria-label="Purple"></button><button class="swatch" data-color="#ffb17b" style="background:#ffb17b" aria-label="Orange"></button></div></div>
+      <div class="setting"><div><b>Week starts on</b><small>Used in your weekly overview.</small></div><select id="weekStart"><option value="1">Monday</option><option value="0">Sunday</option></select></div>
+      <div class="section-head"><h2>AI assistant</h2></div>
+      <div class="setting"><div><b>Assistant mode</b><small>Offline coach is free and works without internet.</small></div><select id="aiMode"><option value="offline">Offline</option><option value="online">Online AI</option></select></div>
+      <div class="field"><label for="aiEndpoint">Secure backend URL (online mode only)</label><input id="aiEndpoint" type="url" placeholder="https://your-worker.example.workers.dev" autocomplete="url"></div>
+      <p class="muted-note">Never paste an AI provider API key here or into GitHub. Put secrets in your backend provider's secret settings. If no endpoint is configured, the assistant stays offline.</p>
+      <div class="section-head"><h2>Your data</h2></div>
+      <div class="setting"><div><b>Export backup</b><small>Save a copy of your habits and check-ins.</small></div><button class="secondary" id="exportBtn">Export</button></div>
+      <div class="setting"><div><b>Import backup</b><small>Restore a previous Daily Lock-In backup.</small></div><button class="secondary" id="importBtn">Import</button><input type="file" id="importFile" accept="application/json" hidden></div>
+      <div class="setting"><div><b>Reset all data</b><small class="danger">Permanently clear habits and history on this device.</small></div><button class="secondary danger" id="resetBtn">Reset</button></div>
+      <div class="section-head"><h2>About</h2></div><p class="muted-note">Daily Lock-In · Version 1.1<br>Built to help you make consistency a lifestyle. Your information is stored locally in this browser. It is not synced between devices.</p>
+    </section>
+  </main>
+</div>
+<nav><div class="nav-inner"><button class="nav-item active" data-page="today"><span>◷</span>Today</button><button class="nav-item" data-page="insights"><span>▥</span>Insights</button><button class="nav-item" data-page="calendar"><span>▦</span>Calendar</button><button class="nav-item" data-page="ai"><span>✳</span>AI Coach</button><button class="nav-item" data-page="settings"><span>⚙</span>Settings</button></div></nav>
+<div class="toast" id="toast"></div>
+<dialog id="habitDialog">
+  <form id="habitForm"><h2 id="dialogTitle">Add a habit</h2><input type="hidden" id="habitId">
+    <div class="field"><label for="habitName">Habit name</label><input id="habitName" maxlength="42" placeholder="e.g. Read for 20 minutes" required></div>
+    <div class="field"><label for="habitCategory">Category</label><select id="habitCategory"><option>Personal</option><option>Fitness</option><option>Health</option><option>School</option><option>Mindset</option><option>Other</option></select></div>
+    <div class="field"><label for="habitIcon">Icon (emoji)</label><input id="habitIcon" maxlength="4" value="✦" placeholder="✦"></div>
+    <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save habit</button></div>
+  </form>
+</dialog>
+<script>
+(() => {
+  const KEY='daily-lockin-v1';
+  const $=id=>document.getElementById(id);
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const shift=(date,n)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const seed=[{id:'h1',name:'Drink enough water',category:'Health',icon:'💧'},{id:'h2',name:'Move your body',category:'Fitness',icon:'🏃'},{id:'h3',name:'Study / learn something',category:'School',icon:'📚'},{id:'h4',name:'Read for 15 minutes',category:'Personal',icon:'📖'}];
+  let data;try{data=JSON.parse(localStorage.getItem(KEY))||null}catch(e){data=null}
+  if(!data)data={habits:seed,checks:{},accent:'#b9f36b',weekStart:1};
+  data.theme=data.theme||'dark';data.aiMode=data.aiMode||'offline';data.aiEndpoint=data.aiEndpoint||'';
+  data.habits=data.habits||[];data.checks=data.checks||{};
+  let calDate=new Date();calDate.setDate(1);
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+  const completed=(id,date=today())=>(data.checks[date]||[]).includes(id);
+  const doneCount=(date=today())=>data.habits.filter(h=>completed(h.id,date)).length;
+  const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
+  function streak(id){let n=0,d=today();if(!completed(id,d))d=shift(d,-1);while(completed(id,d)&&n<3650){n++;d=shift(d,-1)}return n}
+  function renderToday(){
+    const total=data.habits.length,done=doneCount(),pct=total?Math.round(done/total*100):0;
+    $('progressCount').textContent=done;$('totalCount').textContent=total;$('progressBar').style.width=pct+'%';$('progressPercent').textContent=pct+'%';
+    $('progressMessage').textContent=pct===100&&total?'All done. You showed up.':pct?'Keep the momentum going.':'Every check-in counts.';
+    $('headerDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+    const hour=new Date().getHours();$('greetingTitle').textContent=hour<12?'Make today count.':hour<18?'Keep your momentum.':'Finish the day strong.';
+    $('greetingSub').textContent=total?`${total} habits on your list. Let's get after it.`:'Start with one small habit.';
+    $('habitList').innerHTML=total?data.habits.map(h=>{const is=completed(h.id);return `<article class="habit ${is?'done':''}"><div class="habit-icon">${escapeHTML(h.icon||'✦')}</div><div class="habit-main"><div class="habit-name">${escapeHTML(h.name)}</div><div class="habit-meta">${escapeHTML(h.category||'Personal')} · ${streak(h.id)} day streak</div></div><button class="check" data-check="${h.id}" aria-label="Mark ${escapeHTML(h.name)} complete">${is?'✓':''}</button><button class="iconbtn" data-edit="${h.id}" aria-label="Edit habit">···</button></article>`}).join(''):'<div class="empty"><strong>No habits yet.</strong>Add one small thing you want to stay consistent with.</div>';
+  }
+  function renderInsights(){
+    const done=doneCount(),total=data.habits.length,pct=total?Math.round(done/total*100):0;
+    $('statDone').textContent=done;$('statRate').textContent=pct+'%';$('statStreak').textContent=Math.max(0,...data.habits.map(h=>streak(h.id)));$('statHabits').textContent=total;
+    $('insightMessage').textContent=done?'You have checked in today. Keep the streak alive.':'Your next check-in is a fresh start.';
+    const start=data.weekStart===0?0:1;const now=new Date();const offset=(now.getDay()-start+7)%7;const monday=new Date(now);monday.setDate(now.getDate()-offset);
+    $('weekGrid').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const n=doneCount(key);return `<div class="day">${d.toLocaleDateString(undefined,{weekday:'short'})}<b>${d.getDate()}</b>${n?`<span class="dot"></span>`:'<span style="height:11px;display:block"></span>'}<small>${n}/${total}</small></div>`}).join('');
+  }
+  function renderCalendar(){
+    const y=calDate.getFullYear(),m=calDate.getMonth();$('monthLabel').textContent=calDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    const first=new Date(y,m,1),offset=(first.getDay()-(data.weekStart||0)+7)%7,days=new Date(y,m+1,0).getDate();
+    const labels=data.weekStart===0?['S','M','T','W','T','F','S']:['M','T','W','T','F','S','S'];
+    let html=labels.map(x=>`<div class="subtle" style="text-align:center">${x}</div>`).join('');
+    for(let i=0;i<offset;i++)html+='<div></div>';
+    for(let d=1;d<=days;d++){const key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,n=doneCount(key),isToday=key===today();html+=`<div class="cal-day ${n?'active-day':''} ${isToday?'today':''}" title="${n} habits completed">${d}${n?' ·':''}</div>`}
+    $('calendarGrid').innerHTML=html;
+  }
+  function render(){renderToday();renderInsights();renderCalendar();document.documentElement.style.setProperty('--accent',data.accent||'#b9f36b');document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===data.accent));$('weekStart').value=String(data.weekStart??1);document.body.classList.toggle('light',data.theme==='light');$('themeMode').value=data.theme;$('customAccent').value=data.accent||'#b9f36b';$('aiMode').value=data.aiMode;$('aiEndpoint').value=data.aiEndpoint;$('aiModeLabel').textContent=data.aiMode==='online'&&data.aiEndpoint?'ONLINE AI':'OFFLINE COACH'}
+  function openDialog(h){$('habitForm').reset();$('habitId').value=h?.id||'';$('habitName').value=h?.name||'';$('habitCategory').value=h?.category||'Personal';$('habitIcon').value=h?.icon||'✦';$('dialogTitle').textContent=h?'Edit habit':'Add a habit';$('habitDialog').showModal();$('habitName').focus()}
+  $('addHabitBtn').addEventListener('click',()=>openDialog());
+  $('cancelDialog').addEventListener('click',()=>$('habitDialog').close());
+  $('habitForm').addEventListener('submit',e=>{e.preventDefault();const id=$('habitId').value||'h'+Date.now(),h={id,name:$('habitName').value.trim(),category:$('habitCategory').value,icon:$('habitIcon').value.trim()||'✦'};if(!h.name)return;const i=data.habits.findIndex(x=>x.id===id);if(i>=0)data.habits[i]=h;else data.habits.push(h);save();render();$('habitDialog').close();toast(i>=0?'Habit updated':'Habit added')});
+  $('habitList').addEventListener('click',e=>{const c=e.target.closest('[data-check]'),ed=e.target.closest('[data-edit]');if(c){const id=c.dataset.check;data.checks[today()]=data.checks[today()]||[];const a=data.checks[today()],i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);save();render()}if(ed){const h=data.habits.find(x=>x.id===ed.dataset.edit);if(!h)return;const action=prompt(`Edit "${h.name}"\nType EDIT to change it, or DELETE to remove it.`);if(action?.toUpperCase()==='EDIT')openDialog(h);if(action?.toUpperCase()==='DELETE'&&confirm('Delete this habit and its check-in history?')){data.habits=data.habits.filter(x=>x.id!==h.id);Object.keys(data.checks).forEach(k=>data.checks[k]=data.checks[k].filter(x=>x!==h.id));save();render();toast('Habit deleted')}}});
+  document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(''+b.dataset.page+'Page').classList.add('active');render()}));
+  $('prevMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar()};
+  document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{data.accent=b.dataset.color;save();render()});
+  $('applyAccent').onclick=()=>{data.accent=$('customAccent').value;save();render();toast('Custom colour applied')};
+  $('themeMode').onchange=e=>{data.theme=e.target.value;save();render()};
+  $('aiMode').onchange=e=>{data.aiMode=e.target.value;save();render();toast(data.aiMode==='online'?'Online mode selected':'Offline coach selected')};
+  $('aiEndpoint').onchange=e=>{data.aiEndpoint=e.target.value.trim().replace(/\/$/,'');save();render()};
+  $('weekStart').onchange=e=>{data.weekStart=Number(e.target.value);save();render()};
+  $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='daily-lockin-backup.json';a.click();URL.revokeObjectURL(url);toast('Backup exported')};
+  $('importBtn').onclick=()=>$('importFile').click();
+  $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.habits)||!d.checks)throw Error();data=d;save();render();toast('Backup imported')}catch(err){alert('That file does not look like a Daily Lock-In backup.')}e.target.value=''};
+  $('resetBtn').onclick=()=>{if(confirm('This will permanently erase all your habits and history on this device. Continue?')){localStorage.removeItem(KEY);data={habits:[],checks:{},accent:'#b9f36b',weekStart:1};save();render();toast('Your data has been reset')}};
+  const chatHistory=[];
+  function addBubble(role,content){const el=document.createElement('div');el.className='bubble '+role;el.textContent=content;$('chatLog').appendChild(el);$('chatLog').scrollTop=$('chatLog').scrollHeight;return el}
+  function offlineCoach(message){
+    const m=message.toLowerCase(),total=data.habits.length,done=doneCount(),pct=total?Math.round(done/total*100):0;
+    if(/progress|review|how am i|statistics|stats/.test(m)){const status=pct===100&&total?'You completed everything on your list. Take a moment to appreciate that.':done?'You have made a start. Pick one small habit to finish next.':'No check-ins yet today, and that is okay. Choose the easiest habit and begin there.';return `Here is your snapshot for today: ${done} of ${total} habits completed (${pct}%). ${status}`;}
+    if(/routine|schedule|plan my day|morning|evening/.test(m))return `Let's keep your routine realistic. Try this simple structure:\n\n1. Choose one priority habit for the morning.\n2. Attach another habit to something you already do.\n3. Set a short, specific time for your school or work focus.\n4. Leave breathing room between tasks.\n5. Review your check-ins before bed.\n\nYour current habits: ${data.habits.map(h=>h.name).join(', ')||'none yet'}. Which one matters most to you this week?`;
+    if(/miss|failed|behind|give up|unmotivated|lazy|hard day/.test(m))return `One difficult day doesn't erase the effort you've already made. Don't try to make up for everything at once. Pick one tiny action you can do today, make it easy to start, and continue from there. What is the smallest next step?`;
+    if(/habit|start|build|consistent|discipline/.test(m))return `A useful habit is specific and small enough to repeat. Try this: make the action clear, connect it to an existing part of your day, and track whether you showed up. You currently have ${total} habits. I would suggest focusing on just one or two priorities before adding more.`;
+    return `I can help you plan routines, build habits, reflect on your progress, and reset after an off day. For example, ask me to “plan my routine” or “review my progress”.\n\nOffline Coach is a simple on-device guide, so it won't know everything or generate open-ended answers like a full AI model. For that, configure Online AI in Settings.`;
+  }
+  async function sendChat(message){
+    if(!message.trim())return;addBubble('user',message);$('chatInput').value='';
+    const waiting=addBubble('assistant','Thinking…');
+    if(data.aiMode==='online'&&data.aiEndpoint){
+      try{
+        const context={date:today(),habits:data.habits.map(h=>({name:h.name,category:h.category,completed:completed(h.id),streak:streak(h.id)})),todayCompleted:doneCount()};
+        const messages=[...chatHistory,{role:'user',content:message}].slice(-12);
+        const res=await fetch(data.aiEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,context})});
+        if(!res.ok)throw new Error('Backend returned '+res.status);
+        const payload=await res.json();if(typeof payload.reply!=='string')throw new Error('Unexpected response format');
+        waiting.textContent=payload.reply;chatHistory.push({role:'user',content:message},{role:'assistant',content:payload.reply});
+      }catch(err){waiting.textContent='I could not reach your online assistant. Check your connection and backend URL. You can switch to Offline Coach in Settings.';}
+    }else{await new Promise(r=>setTimeout(r,220));waiting.textContent=offlineCoach(message);}
+  }
+  $('chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('chatInput').value)});
+  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>sendChat(b.dataset.prompt)));
+  render();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
