@@ -1,48 +1,102 @@
-// Optional Cloudflare Worker proxy for an OpenAI-compatible Chat Completions API.
-// Deploy separately from GitHub Pages. Store AI_API_KEY as a Worker secret.
-// Set AI_API_URL and AI_MODEL as Worker environment variables.
-// Never put provider API keys in index.html, GitHub, or the browser.
 
 const cors = {
-  "Access-Control-Allow-Origin": "*", // For personal use; restrict to your Pages origin before sharing publicly.
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type"
 };
-const json = (data, status = 200) => new Response(JSON.stringify(data), {
-  status, headers: { ...cors, "Content-Type": "application/json" }
-});
+
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+
+const SYSTEM_PROMPT = `
+You are Lock-In Coach, the personal AI assistant inside Daily Lockin.
+
+Your purpose is to help users:
+- Build consistent habits.
+- Organize their daily routines.
+- Improve productivity and focus.
+- Set realistic goals.
+- Reflect on their progress.
+- Stay motivated without feeling pressured.
+
+PERSONALITY:
+- Supportive, intelligent and practical.
+- Friendly and conversational.
+- Concise but helpful.
+- Never judgmental or overly motivational.
+- Give realistic, actionable advice.
+
+Use the user's supplied habit context when available.
+Remember the conversation context provided in messages.
+Never claim you have changed, saved or completed app data.
+Only say something has been saved if the app confirms it.
+`;
 
 export default {
   async fetch(request, env) {
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST") return json({ error: "Use POST." }, 405);
-    if (!env.AI_API_KEY || !env.AI_API_URL || !env.AI_MODEL) return json({ error: "Backend is not configured." }, 503);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: cors });
+    }
+
+    if (request.method !== "POST") {
+      return Response.json(
+        { error: "Method not allowed" },
+        { status: 405, headers: cors }
+      );
+    }
+
     try {
       const body = await request.json();
-      if (!Array.isArray(body.messages) || body.messages.length > 12) return json({ error: "Invalid messages." }, 400);
-      const safeMessages = body.messages.map(m => ({
-        role: m.role === "assistant" ? "assistant" : "user",
-        content: String(m.content || "").slice(0, 1500)
-      }));
-      const context = body.context && typeof body.context === "object" ? body.context : {};
-      const system = "You are Lock-In Coach, a supportive productivity and habit-building assistant. Be practical, kind, concise, and non-judgmental. Help with realistic routines, study planning, consistency, reflection, and habit tracking. Never shame the user or encourage extreme routines. Treat the supplied habit context as private user data and use only what is relevant. Do not claim to have changed or saved app data.";
-      const upstream = await fetch(env.AI_API_URL, {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${env.AI_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: env.AI_MODEL,
-          messages: [{ role: "system", content: system + "\nCurrent app context: " + JSON.stringify(context).slice(0, 3000) }, ...safeMessages],
-          temperature: 0.6,
-          max_tokens: 450
-        })
+
+      const context = body.context
+        ? JSON.stringify(body.context).slice(0, 5000)
+        : "";
+
+      const messages = Array.isArray(body.messages)
+        ? body.messages
+            .filter(m =>
+              m &&
+              ["user", "assistant"].includes(m.role) &&
+              typeof m.content === "string"
+            )
+            .slice(-12)
+            .map(m => ({
+              role: m.role,
+              content: m.content.slice(0, 1500)
+            }))
+        : [];
+
+      if (!messages.length) {
+        return Response.json(
+          { error: "No messages provided" },
+          { status: 400, headers: cors }
+        );
+      }
+
+      const systemMessage = SYSTEM_PROMPT +
+        (context
+          ? "\n\nUser's current habit context:\n" + context
+          : "");
+
+      const result = await env.AI.run(MODEL, {
+        messages: [
+          { role: "system", content: systemMessage },
+          ...messages
+        ],
+        max_tokens: 700
       });
-      if (!upstream.ok) return json({ error: "AI provider request failed." }, 502);
-      const result = await upstream.json();
-      const reply = result?.choices?.[0]?.message?.content;
-      if (typeof reply !== "string") return json({ error: "Unexpected AI provider response." }, 502);
-      return json({ reply });
+
+      const reply = result.response;
+
+      return Response.json(
+        { reply },
+        { headers: cors }
+      );
+
     } catch (error) {
-      return json({ error: "Could not process the request." }, 400);
+      return Response.json(
+        { error: "AI request failed. Please try again." },
+        { status: 500, headers: cors }
+      );
     }
   }
 };
